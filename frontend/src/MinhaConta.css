@@ -1,0 +1,25 @@
+/* Minha conta: estilos locais, sem alterar outras telas da SuportCash. */
+.minha-conta-pagina { display: grid; grid-template-columns: minmax(250px, 0.9fr) minmax(320px, 1.2fr); align-items: start; gap: 22px; }
+.minha-conta-card { background: #fff; border: 1px solid #e5e9e2; border-radius: 18px; padding: 24px; box-shadow: 0 8px 30px rgba(13, 51, 35, .06); min-width: 0; }
+.minha-conta-titulo { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.minha-conta-titulo h3 { margin: 0 0 5px; color: #174b36; font-size: 19px; }
+.minha-conta-titulo p { margin: 0; color: #64766b; font-size: 13px; line-height: 1.5; }
+.minha-conta-icone { width: 44px; height: 44px; border-radius: 13px; background: #f3efe5; display: grid; place-items: center; font-size: 20px; flex: none; }
+.minha-conta-dados { display: grid; gap: 16px; }
+.minha-conta-dados div { display: grid; gap: 5px; padding-bottom: 14px; border-bottom: 1px solid #eef0eb; }
+.minha-conta-dados div:last-child { border-bottom: none; padding-bottom: 0; }
+.minha-conta-dados span { color: #64766b; font-size: 12px; }
+.minha-conta-dados strong { color: #204936; font-size: 15px; overflow-wrap: anywhere; }
+.minha-conta-formulario { display: grid; gap: 10px; max-width: 520px; }
+.minha-conta-formulario > label:not(.minha-conta-mostrar) { font-size: 13px; font-weight: 700; color: #2b4d3d; }
+.minha-conta-formulario > input { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid #d1dcd3; border-radius: 10px; padding: 13px 14px; margin-bottom: 8px; background: #fff; color: #173b2b; font: inherit; }
+.minha-conta-formulario > input:focus { outline: 2px solid #c1a96d; outline-offset: 1px; }
+.minha-conta-mostrar { display: flex; gap: 9px; align-items: center; font-size: 13px; color: #395649; cursor: pointer; }
+.minha-conta-mostrar input { width: auto; accent-color: #15583b; }
+.minha-conta-aviso { color: #65766a; font-size: 12px; line-height: 1.5; margin: 4px 0 6px; }
+.minha-conta-mensagem { padding: 12px 14px; margin: 4px 0; border-radius: 9px; font-size: 13px; }
+.minha-conta-mensagem.sucesso { color: #165637; background: #e9f7ee; border: 1px solid #b8e7c7; }
+.minha-conta-mensagem.erro { color: #9c3030; background: #fff0f0; border: 1px solid #f2c1c1; }
+.minha-conta-formulario .primary-button { margin-top: 7px; justify-self: start; }
+@media (max-width: 980px) { .minha-conta-pagina { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .minha-conta-card { padding: 17px; } }

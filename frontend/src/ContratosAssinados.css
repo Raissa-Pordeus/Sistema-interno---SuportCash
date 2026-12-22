@@ -1,0 +1,217 @@
+.contratos-assinados-card {
+  margin-top: 0;
+  padding: 22px;
+  border: 1px solid #e8dfcb;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.contratos-assinados-heading,
+.contratos-lista-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.contratos-assinados-heading h3 {
+  margin: 0 0 5px;
+  color: #164631;
+  font-size: 18px;
+}
+.contratos-assinados-heading p {
+  margin: 0;
+  color: #748078;
+  font-size: 13px;
+}
+.contratos-acesso-restrito {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f8f3e5;
+  color: #80672a;
+  font-size: 11px;
+  font-weight: 800;
+}
+.contratos-upload-form {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(180px, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px dashed #d9cfb5;
+  border-radius: 12px;
+  background: #fdfcf9;
+}
+.contratos-file-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #194531;
+  font-size: 13px;
+  font-weight: 700;
+}
+.contratos-file-field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: #56675d;
+  font: inherit;
+  font-size: 12px;
+}
+.contratos-upload-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  color: #455b4e;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.contratos-upload-info small {
+  color: #7a867e;
+}
+.contratos-upload-form > button,
+.contratos-lista-cabecalho button {
+  border: 1px solid #15563c;
+  border-radius: 9px;
+  padding: 10px 14px;
+  background: #15563c;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.contratos-upload-form > button:disabled,
+.contratos-lista-cabecalho button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+.contratos-lista-cabecalho {
+  padding: 4px 0 12px;
+  border-bottom: 1px solid #edf0eb;
+  color: #194531;
+  font-size: 13px;
+}
+.contratos-lista-cabecalho button {
+  padding: 7px 10px;
+  border-color: #d8c99e;
+  background: #fff;
+  color: #164631;
+}
+.contratos-vazio {
+  margin: 0;
+  padding: 24px 10px 10px;
+  color: #748078;
+  text-align: center;
+  font-size: 13px;
+}
+.contratos-lista {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contratos-item {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #edf0eb;
+}
+.contratos-item:last-child {
+  border-bottom: 0;
+}
+.contratos-arquivo-icone {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #f4f1e7;
+  color: #80672a;
+  font-size: 10px;
+  font-weight: 900;
+}
+.contratos-arquivo-detalhes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.contratos-arquivo-detalhes strong {
+  overflow: hidden;
+  color: #234633;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.contratos-arquivo-detalhes span,
+.contratos-arquivo-detalhes small {
+  color: #748078;
+  font-size: 11px;
+}
+.contratos-acoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.contratos-acoes a {
+  display: inline-block;
+  padding: 7px 9px;
+  border: 1px solid #d8e1d9;
+  border-radius: 8px;
+  color: #164631;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.contratos-acoes a:hover {
+  background: #f3f7f2;
+}
+.contratos-alerta {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+.contratos-alerta-erro {
+  background: #ffefee;
+  color: #962a25;
+}
+.contratos-alerta-sucesso {
+  background: #eaf6ee;
+  color: #17613c;
+}
+@media (max-width: 760px) {
+  .contratos-upload-form {
+    grid-template-columns: 1fr;
+  }
+  .contratos-item {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .contratos-acoes {
+    grid-column: 2;
+  }
+}
+@media (max-width: 480px) {
+  .contratos-assinados-card {
+    padding: 15px;
+  }
+  .contratos-assinados-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.contratos-assinados-card { color: var(--text-main); border-color: var(--border-soft); border-radius: 15px; }
+.contratos-assinados-heading h3 { color: var(--brand-green-dark); font-size: 19px; }
+.contratos-assinados-heading p { line-height: 1.5; }
+.contratos-upload-form { background: #fbfaf5; border-color: var(--border-gold); }
+.contratos-file-field { color: var(--brand-green-dark); }
+.contratos-upload-form > button { background: var(--brand-green); border-color: var(--brand-green); }
+.contratos-arquivo-icone { background: #f6f0df; color: var(--brand-gold-dark); }
+@media (max-width: 680px) { .contratos-assinados-card { padding: 17px; } }

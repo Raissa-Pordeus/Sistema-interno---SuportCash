@@ -1,0 +1,1181 @@
+import { useEffect, useState } from "react";
+import "./App.css";
+
+type Cliente = {
+  id: number;
+  nome: string;
+  cpf: string;
+  rg?: string | null;
+  data_nascimento?: string | null;
+  beneficio_inss?: string | null;
+  telefone?: string | null;
+  cep?: string | null;
+  logradouro?: string | null;
+  numero?: string | null;
+  bairro?: string | null;
+  cidade?: string | null;
+  uf?: string | null;
+};
+
+type FormCliente = {
+  nome: string;
+  cpf: string;
+  rg: string;
+  data_nascimento: string;
+  beneficio_inss: string;
+  telefone: string;
+  cep: string;
+  logradouro: string;
+  numero: string;
+  bairro: string;
+  cidade: string;
+  uf: string;
+};
+
+type Tela = "inicio" | "clientes";
+
+const formularioVazio: FormCliente = {
+  nome: "",
+  cpf: "",
+  rg: "",
+  data_nascimento: "",
+  beneficio_inss: "",
+  telefone: "",
+  cep: "",
+  logradouro: "",
+  numero: "",
+  bairro: "",
+  cidade: "",
+  uf: "",
+};
+
+const API_URL = "http://127.0.0.1:8000";
+
+function App() {
+  const [tela, setTela] = useState<Tela>("inicio");
+
+  const [cpf, setCpf] = useState("");
+  const [cliente, setCliente] = useState<Cliente | null>(null);
+
+  const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [buscaLista, setBuscaLista] = useState("");
+
+  const [mensagem, setMensagem] = useState("");
+  const [carregando, setCarregando] = useState(false);
+  const [carregandoClientes, setCarregandoClientes] =
+    useState(false);
+
+  const [mostrarFormulario, setMostrarFormulario] =
+    useState(false);
+
+  const [modoEdicao, setModoEdicao] = useState(false);
+
+  const [formCliente, setFormCliente] =
+    useState<FormCliente>(formularioVazio);
+
+  function somenteNumeros(valor: string) {
+    return valor.replace(/\D/g, "");
+  }
+
+  function formatarCpf(valor: string) {
+    const numeros = somenteNumeros(valor).slice(0, 11);
+
+    return numeros
+      .replace(/(\d{3})(\d)/, "$1.$2")
+      .replace(/(\d{3})(\d)/, "$1.$2")
+      .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+  }
+
+  function formatarTelefone(valor: string) {
+    const numeros = somenteNumeros(valor).slice(0, 11);
+
+    if (numeros.length <= 10) {
+      return numeros
+        .replace(/^(\d{2})(\d)/, "($1) $2")
+        .replace(/(\d{4})(\d)/, "$1-$2");
+    }
+
+    return numeros
+      .replace(/^(\d{2})(\d)/, "($1) $2")
+      .replace(/(\d{5})(\d)/, "$1-$2");
+  }
+
+  function formatarCep(valor: string) {
+    const numeros = somenteNumeros(valor).slice(0, 8);
+
+    return numeros.replace(/(\d{5})(\d)/, "$1-$2");
+  }
+
+  function formatarBeneficio(valor: string) {
+    return somenteNumeros(valor).slice(0, 10);
+  }
+
+  function formatarRg(valor: string) {
+    return valor
+      .replace(/[^0-9a-zA-Z]/g, "")
+      .toUpperCase()
+      .slice(0, 14);
+  }
+
+  function formatarNome(valor: string) {
+    return valor
+      .replace(/[^a-zA-ZÀ-ÿ\s'-]/g, "")
+      .slice(0, 120);
+  }
+
+  function formatarUf(valor: string) {
+    return valor
+      .replace(/[^a-zA-Z]/g, "")
+      .toUpperCase()
+      .slice(0, 2);
+  }
+
+  function cpfValido(valor: string) {
+    const cpfLimpo = somenteNumeros(valor);
+
+    if (cpfLimpo.length !== 11) {
+      return false;
+    }
+
+    if (/^(\d)\1{10}$/.test(cpfLimpo)) {
+      return false;
+    }
+
+    let soma = 0;
+
+    for (let i = 0; i < 9; i++) {
+      soma += Number(cpfLimpo[i]) * (10 - i);
+    }
+
+    let digito1 = (soma * 10) % 11;
+
+    if (digito1 === 10) {
+      digito1 = 0;
+    }
+
+    if (digito1 !== Number(cpfLimpo[9])) {
+      return false;
+    }
+
+    soma = 0;
+
+    for (let i = 0; i < 10; i++) {
+      soma += Number(cpfLimpo[i]) * (11 - i);
+    }
+
+    let digito2 = (soma * 10) % 11;
+
+    if (digito2 === 10) {
+      digito2 = 0;
+    }
+
+    return digito2 === Number(cpfLimpo[10]);
+  }
+
+  async function carregarClientes() {
+    setCarregandoClientes(true);
+    setMensagem("");
+
+    try {
+      const resposta = await fetch(`${API_URL}/clientes`);
+
+      if (!resposta.ok) {
+        setMensagem(
+          "Não foi possível carregar a lista de clientes."
+        );
+        return;
+      }
+
+      const dados: Cliente[] = await resposta.json();
+
+      setClientes(dados);
+    } catch {
+      setMensagem(
+        "Não foi possível conectar ao servidor."
+      );
+    } finally {
+      setCarregandoClientes(false);
+    }
+  }
+
+  function abrirTelaInicio() {
+    setTela("inicio");
+    setMensagem("");
+  }
+
+  function abrirTelaClientes() {
+    setTela("clientes");
+    setMensagem("");
+  }
+
+  useEffect(() => {
+    if (tela === "clientes") {
+      carregarClientes();
+    }
+  }, [tela]);
+
+  function abrirNovoCliente() {
+    setModoEdicao(false);
+    setMensagem("");
+    setFormCliente(formularioVazio);
+    setMostrarFormulario(true);
+  }
+
+  function abrirEdicaoCliente() {
+    if (!cliente) return;
+
+    setModoEdicao(true);
+    setMensagem("");
+
+    setFormCliente({
+      nome: cliente.nome || "",
+      cpf: formatarCpf(cliente.cpf || ""),
+      rg: cliente.rg || "",
+      data_nascimento:
+        cliente.data_nascimento || "",
+      beneficio_inss:
+        cliente.beneficio_inss || "",
+      telefone: formatarTelefone(
+        cliente.telefone || ""
+      ),
+      cep: formatarCep(cliente.cep || ""),
+      logradouro: cliente.logradouro || "",
+      numero: cliente.numero || "",
+      bairro: cliente.bairro || "",
+      cidade: cliente.cidade || "",
+      uf: cliente.uf || "",
+    });
+
+    setMostrarFormulario(true);
+  }
+
+  function fecharFormulario() {
+    setMostrarFormulario(false);
+    setModoEdicao(false);
+    setMensagem("");
+    setFormCliente(formularioVazio);
+  }
+
+  async function buscarCliente() {
+    const cpfLimpo = somenteNumeros(cpf);
+
+    if (cpfLimpo.length !== 11) {
+      setMensagem(
+        "O CPF precisa possuir 11 números."
+      );
+      setCliente(null);
+      return;
+    }
+
+    setCarregando(true);
+    setMensagem("");
+    setCliente(null);
+
+    try {
+      const resposta = await fetch(
+        `${API_URL}/clientes/cpf/${cpfLimpo}`
+      );
+
+      if (resposta.status === 404) {
+        setMensagem("Cliente não encontrado.");
+        return;
+      }
+
+      if (!resposta.ok) {
+        setMensagem(
+          "Ocorreu um erro ao buscar o cliente."
+        );
+        return;
+      }
+
+      const dados: Cliente =
+        await resposta.json();
+
+      setCliente(dados);
+    } catch {
+      setMensagem(
+        "Não foi possível conectar ao servidor. Verifique se o backend está ligado."
+      );
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  function abrirFicha(item: Cliente) {
+    setCliente(item);
+    setCpf(formatarCpf(item.cpf));
+    setMensagem("");
+    setTela("inicio");
+  }
+
+  async function salvarCliente() {
+    if (!formCliente.nome.trim()) {
+      setMensagem(
+        "Informe o nome completo do cliente."
+      );
+      return;
+    }
+
+    const cpfLimpo =
+      somenteNumeros(formCliente.cpf);
+
+    if (cpfLimpo.length !== 11) {
+      setMensagem(
+        "O CPF precisa possuir exatamente 11 números."
+      );
+      return;
+    }
+
+    if (!cpfValido(cpfLimpo)) {
+      setMensagem("Informe um CPF válido.");
+      return;
+    }
+
+    const telefoneLimpo =
+      somenteNumeros(formCliente.telefone);
+
+    if (
+      telefoneLimpo.length !== 10 &&
+      telefoneLimpo.length !== 11
+    ) {
+      setMensagem(
+        "O telefone precisa possuir DDD e 8 ou 9 números."
+      );
+      return;
+    }
+
+    const cepLimpo =
+      somenteNumeros(formCliente.cep);
+
+    if (
+      cepLimpo &&
+      cepLimpo.length !== 8
+    ) {
+      setMensagem(
+        "O CEP precisa possuir exatamente 8 números."
+      );
+      return;
+    }
+
+    if (formCliente.uf.length !== 2) {
+      setMensagem(
+        "A UF precisa possuir exatamente 2 letras."
+      );
+      return;
+    }
+
+    const corpo = {
+      ...formCliente,
+      cpf: cpfLimpo,
+      telefone: telefoneLimpo,
+      cep: cepLimpo,
+      beneficio_inss: somenteNumeros(
+        formCliente.beneficio_inss
+      ),
+      data_nascimento:
+        formCliente.data_nascimento === ""
+          ? null
+          : formCliente.data_nascimento,
+    };
+
+    try {
+      let resposta: Response;
+
+      if (modoEdicao && cliente) {
+        resposta = await fetch(
+          `${API_URL}/clientes/${cliente.id}`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(corpo),
+          }
+        );
+      } else {
+        resposta = await fetch(
+          `${API_URL}/clientes`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+            body: JSON.stringify(corpo),
+          }
+        );
+      }
+
+      const dados = await resposta.json();
+
+      if (
+        resposta.status === 400 ||
+        resposta.status === 422
+      ) {
+        setMensagem(
+          dados.detail instanceof Array
+            ? "Existem dados inválidos no formulário."
+            : dados.detail ||
+                "Não foi possível salvar o cliente."
+        );
+        return;
+      }
+
+      if (!resposta.ok) {
+        setMensagem(
+          modoEdicao
+            ? "Não foi possível atualizar o cliente."
+            : "Não foi possível cadastrar o cliente."
+        );
+        return;
+      }
+
+      setCliente(dados);
+      setCpf(formatarCpf(dados.cpf));
+
+      setMostrarFormulario(false);
+      setModoEdicao(false);
+      setMensagem("");
+      setFormCliente(formularioVazio);
+
+      if (tela === "clientes") {
+        await carregarClientes();
+      }
+    } catch {
+      setMensagem(
+        "Erro ao conectar com o servidor."
+      );
+    }
+  }
+
+  const clientesFiltrados =
+    clientes.filter((item) => {
+      const busca = buscaLista
+        .trim()
+        .toLowerCase();
+
+      if (!busca) {
+        return true;
+      }
+
+      const nome =
+        item.nome.toLowerCase();
+
+      const cpfCliente =
+        somenteNumeros(item.cpf);
+
+      const buscaNumerica =
+        somenteNumeros(busca);
+
+      return (
+        nome.includes(busca) ||
+        (buscaNumerica !== "" &&
+          cpfCliente.includes(
+            buscaNumerica
+          ))
+      );
+    });
+
+  return (
+    <div className="app-container">
+      <aside className="sidebar">
+        <div className="logo-area">
+          <h1>SuportCash</h1>
+          <span>Sistema Interno</span>
+        </div>
+
+        <nav className="menu">
+          <button
+            className={`menu-item ${
+              tela === "inicio"
+                ? "active"
+                : ""
+            }`}
+            onClick={abrirTelaInicio}
+          >
+            Início
+          </button>
+
+          <button
+            className={`menu-item ${
+              tela === "clientes"
+                ? "active"
+                : ""
+            }`}
+            onClick={abrirTelaClientes}
+          >
+            Clientes
+          </button>
+
+          <button className="menu-item">
+            Gerar documentos
+          </button>
+
+          <button className="menu-item">
+            Histórico
+          </button>
+
+          <button className="menu-item">
+            Usuários
+          </button>
+
+          <button className="menu-item">
+            Configurações
+          </button>
+        </nav>
+      </aside>
+
+      <main className="content">
+        <header className="topbar">
+          <div>
+            <h2>Sistema SuportCash</h2>
+
+            <p>
+              Gerenciamento de clientes e documentos
+            </p>
+          </div>
+
+          <div className="user-area">
+            <span>Usuário</span>
+          </div>
+        </header>
+
+        {tela === "inicio" && (
+          <section className="dashboard">
+            <div className="welcome">
+              <div>
+                <h3>Clientes</h3>
+
+                <p>
+                  Busque um cliente pelo CPF
+                  ou cadastre um novo.
+                </p>
+              </div>
+
+              <button
+                className="primary-button"
+                onClick={abrirNovoCliente}
+              >
+                + Novo cliente
+              </button>
+            </div>
+
+            <div className="search-card">
+              <label htmlFor="cpf">
+                Buscar cliente por CPF
+              </label>
+
+              <div className="search-row">
+                <input
+                  id="cpf"
+                  type="text"
+                  inputMode="numeric"
+                  value={cpf}
+                  placeholder="000.000.000-00"
+                  maxLength={14}
+                  onChange={(e) =>
+                    setCpf(
+                      formatarCpf(
+                        e.target.value
+                      )
+                    )
+                  }
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === "Enter"
+                    ) {
+                      buscarCliente();
+                    }
+                  }}
+                />
+
+                <button
+                  className="search-button"
+                  onClick={buscarCliente}
+                  disabled={carregando}
+                >
+                  {carregando
+                    ? "Buscando..."
+                    : "Buscar"}
+                </button>
+              </div>
+
+              {mensagem && (
+                <div className="message">
+                  {mensagem}
+                </div>
+              )}
+            </div>
+
+            <div className="clients-card">
+              <div className="clients-header">
+                <h3>
+                  Cliente encontrado
+                </h3>
+              </div>
+
+              {!cliente &&
+                !mensagem && (
+                  <div className="empty-state">
+                    <p>
+                      Nenhum cliente carregado
+                      ainda.
+                    </p>
+                  </div>
+                )}
+
+              {cliente && (
+                <div className="client-result">
+                  <div className="client-main">
+                    <div>
+                      <span className="client-label">
+                        Nome
+                      </span>
+
+                      <strong>
+                        {cliente.nome}
+                      </strong>
+                    </div>
+
+                    <div>
+                      <span className="client-label">
+                        CPF
+                      </span>
+
+                      <strong>
+                        {formatarCpf(
+                          cliente.cpf
+                        )}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="client-grid">
+                    <div>
+                      <span>
+                        RG / CIN
+                      </span>
+
+                      <strong>
+                        {cliente.rg || "-"}
+                      </strong>
+                    </div>
+
+                    <div>
+                      <span>
+                        Benefício INSS
+                      </span>
+
+                      <strong>
+                        {cliente.beneficio_inss ||
+                          "-"}
+                      </strong>
+                    </div>
+
+                    <div>
+                      <span>
+                        Telefone
+                      </span>
+
+                      <strong>
+                        {cliente.telefone
+                          ? formatarTelefone(
+                              cliente.telefone
+                            )
+                          : "-"}
+                      </strong>
+                    </div>
+
+                    <div>
+                      <span>Cidade</span>
+
+                      <strong>
+                        {cliente.cidade
+                          ? `${
+                              cliente.cidade
+                            }${
+                              cliente.uf
+                                ? ` - ${cliente.uf}`
+                                : ""
+                            }`
+                          : "-"}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="client-actions">
+                    <button
+                      className="secondary-button"
+                      onClick={
+                        abrirEdicaoCliente
+                      }
+                    >
+                      Editar cliente
+                    </button>
+
+                    <button className="primary-button">
+                      Gerar documentos
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {tela === "clientes" && (
+          <section className="dashboard">
+            <div className="welcome">
+              <div>
+                <h3>
+                  Todos os clientes
+                </h3>
+
+                <p>
+                  Consulte e gerencie os
+                  clientes cadastrados.
+                </p>
+              </div>
+
+              <button
+                className="primary-button"
+                onClick={abrirNovoCliente}
+              >
+                + Novo cliente
+              </button>
+            </div>
+
+            <div className="search-card">
+              <label>
+                Buscar por nome ou CPF
+              </label>
+
+              <div className="search-row">
+                <input
+                  type="text"
+                  placeholder="Digite o nome ou CPF..."
+                  value={buscaLista}
+                  onChange={(e) =>
+                    setBuscaLista(
+                      e.target.value
+                    )
+                  }
+                />
+              </div>
+
+              {mensagem && (
+                <div className="message">
+                  {mensagem}
+                </div>
+              )}
+            </div>
+
+            <div className="clients-card">
+              <div className="clients-list-header">
+                <div>
+                  <h3>
+                    Clientes cadastrados
+                  </h3>
+
+                  <span>
+                    {clientesFiltrados.length}{" "}
+                    cliente
+                    {clientesFiltrados.length !==
+                    1
+                      ? "s"
+                      : ""}
+                  </span>
+                </div>
+
+                <button
+                  className="secondary-button"
+                  onClick={carregarClientes}
+                >
+                  Atualizar
+                </button>
+              </div>
+
+              {carregandoClientes ? (
+                <div className="empty-state">
+                  Carregando clientes...
+                </div>
+              ) : clientesFiltrados.length ===
+                0 ? (
+                <div className="empty-state">
+                  Nenhum cliente encontrado.
+                </div>
+              ) : (
+                <div className="table-wrapper">
+                  <table className="clients-table">
+                    <thead>
+                      <tr>
+                        <th>Nome</th>
+                        <th>CPF</th>
+                        <th>Telefone</th>
+                        <th>Cidade</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {clientesFiltrados.map(
+                        (item) => (
+                          <tr key={item.id}>
+                            <td>
+                              <strong>
+                                {item.nome}
+                              </strong>
+                            </td>
+
+                            <td>
+                              {formatarCpf(
+                                item.cpf
+                              )}
+                            </td>
+
+                            <td>
+                              {item.telefone
+                                ? formatarTelefone(
+                                    item.telefone
+                                  )
+                                : "-"}
+                            </td>
+
+                            <td>
+                              {item.cidade
+                                ? `${
+                                    item.cidade
+                                  }${
+                                    item.uf
+                                      ? ` - ${item.uf}`
+                                      : ""
+                                  }`
+                                : "-"}
+                            </td>
+
+                            <td className="table-action">
+                              <button
+                                className="small-button"
+                                onClick={() =>
+                                  abrirFicha(
+                                    item
+                                  )
+                                }
+                              >
+                                Abrir ficha
+                              </button>
+                            </td>
+                          </tr>
+                        )
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+      </main>
+
+      {mostrarFormulario && (
+        <div className="modal-overlay">
+          <div className="modal">
+            <div className="modal-header">
+              <div>
+                <h3>
+                  {modoEdicao
+                    ? "Editar cliente"
+                    : "Novo cliente"}
+                </h3>
+
+                <p>
+                  {modoEdicao
+                    ? "Atualize os dados do cliente."
+                    : "Preencha os dados abaixo."}
+                </p>
+              </div>
+
+              <button
+                className="close-button"
+                onClick={fecharFormulario}
+              >
+                ×
+              </button>
+            </div>
+
+            {mensagem && (
+              <div className="message modal-message">
+                {mensagem}
+              </div>
+            )}
+
+            <div className="form-grid">
+              <div className="form-group full">
+                <label>Nome completo</label>
+
+                <input
+                  value={formCliente.nome}
+                  maxLength={120}
+                  onChange={(e) =>
+                    setFormCliente({
+                      ...formCliente,
+                      nome: formatarNome(
+                        e.target.value
+                      ),
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label>CPF</label>
+
+                <input
+                  inputMode="numeric"
+                  placeholder="000.000.000-00"
+                  maxLength={14}
+                  value={formCliente.cpf}
+                  onChange={(e) =>
+                    setFormCliente({
+                      ...formCliente,
+                      cpf: formatarCpf(
+                        e.target.value
+                      ),
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label>RG / CIN</label>
+
+                <input
+                  maxLength={14}
+                  value={formCliente.rg}
+                  onChange={(e) =>
+                    setFormCliente({
+                      ...formCliente,
+                      rg: formatarRg(
+                        e.target.value
+                      ),
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label>
+                  Data de nascimento
+                </label>
+
+                <input
+                  type="date"
+                  value={
+                    formCliente.data_nascimento
+                  }
+                  onChange={(e) =>
+                    setFormCliente({
+                      ...formCliente,
+                      data_nascimento:
+                        e.target.value,
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label>
+                  Benefício INSS
+                </label>
+
+                <input
+                  inputMode="numeric"
+                  maxLength={10}
+                  value={
+                    formCliente.beneficio_inss
+                  }
+                  onChange={(e) =>
+                    setFormCliente({
+                      ...formCliente,
+                      beneficio_inss:
+                        formatarBeneficio(
+                          e.target.value
+                        ),
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label>
+                  Telefone / WhatsApp
+                </label>
+
+                <input
+                  inputMode="numeric"
+                  placeholder="(83) 99999-9999"
+                  maxLength={15}
+                  value={
+                    formCliente.telefone
+                  }
+                  onChange={(e) =>
+                    setFormCliente({
+                      ...formCliente,
+                      telefone:
+                        formatarTelefone(
+                          e.target.value
+                        ),
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label>CEP</label>
+
+                <input
+                  inputMode="numeric"
+                  placeholder="00000-000"
+                  maxLength={9}
+                  value={formCliente.cep}
+                  onChange={(e) =>
+                    setFormCliente({
+                      ...formCliente,
+                      cep: formatarCep(
+                        e.target.value
+                      ),
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group full">
+                <label>Logradouro</label>
+
+                <input
+                  maxLength={150}
+                  value={
+                    formCliente.logradouro
+                  }
+                  onChange={(e) =>
+                    setFormCliente({
+                      ...formCliente,
+                      logradouro:
+                        e.target.value.slice(
+                          0,
+                          150
+                        ),
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Número</label>
+
+                <input
+                  maxLength={10}
+                  value={
+                    formCliente.numero
+                  }
+                  onChange={(e) =>
+                    setFormCliente({
+                      ...formCliente,
+                      numero:
+                        e.target.value.slice(
+                          0,
+                          10
+                        ),
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Bairro</label>
+
+                <input
+                  maxLength={80}
+                  value={
+                    formCliente.bairro
+                  }
+                  onChange={(e) =>
+                    setFormCliente({
+                      ...formCliente,
+                      bairro:
+                        e.target.value.slice(
+                          0,
+                          80
+                        ),
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Cidade</label>
+
+                <input
+                  maxLength={80}
+                  value={
+                    formCliente.cidade
+                  }
+                  onChange={(e) =>
+                    setFormCliente({
+                      ...formCliente,
+                      cidade:
+                        e.target.value
+                          .replace(
+                            /[^a-zA-ZÀ-ÿ\s'-]/g,
+                            ""
+                          )
+                          .slice(0, 80),
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label>UF</label>
+
+                <input
+                  placeholder="PB"
+                  maxLength={2}
+                  value={formCliente.uf}
+                  onChange={(e) =>
+                    setFormCliente({
+                      ...formCliente,
+                      uf: formatarUf(
+                        e.target.value
+                      ),
+                    })
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="modal-actions">
+              <button
+                className="secondary-button"
+                onClick={fecharFormulario}
+              >
+                Cancelar
+              </button>
+
+              <button
+                className="primary-button"
+                onClick={salvarCliente}
+              >
+                {modoEdicao
+                  ? "Salvar alterações"
+                  : "Salvar cliente"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
